@@ -1,0 +1,60 @@
+{"id": "b-plain-01", "kind": "answerable", "question": "Who is the chief executive of Northwind Robotics?", "expected": ["Rao"], "must_answer": true}
+{"id": "b-plain-02", "kind": "answerable", "question": "In which year was the company founded?", "expected": ["2014"], "must_answer": true}
+{"id": "b-plain-03", "kind": "answerable", "question": "Where is the company headquartered?", "expected": ["Pune"], "must_answer": true}
+{"id": "b-plain-04", "kind": "answerable", "question": "What is the company's flagship product called?", "expected": ["Picker"], "must_answer": true}
+{"id": "b-plain-05", "kind": "answerable", "question": "What does the Hosur factory assemble?", "expected": ["sorting"], "must_answer": true}
+{"id": "b-plain-06", "kind": "answerable", "question": "Which factory opened in March?", "expected": ["Hosur"], "must_answer": true}
+{"id": "b-plain-07", "kind": "answerable", "question": "Which is the largest factory?", "expected": ["Pune"], "must_answer": true}
+{"id": "b-plain-08", "kind": "answerable", "question": "Who chairs the Board of Directors?", "expected": ["Desai"], "must_answer": true}
+{"id": "b-plain-09", "kind": "answerable", "question": "How many directors are on the Board?", "expected": ["nine"], "must_answer": true}
+{"id": "b-plain-10", "kind": "answerable", "question": "How many times did the Board meet during the year?", "expected": ["eight"], "must_answer": true}
+{"id": "b-plain-11", "kind": "answerable", "question": "Who chairs the audit committee?", "expected": ["Pillai"], "must_answer": true}
+{"id": "b-plain-12", "kind": "answerable", "question": "How often does the audit committee meet?", "expected": ["quarterly"], "must_answer": true}
+{"id": "b-plain-13", "kind": "answerable", "question": "What does the audit committee review?", "expected": ["auditors"], "must_answer": true}
+{"id": "b-plain-14", "kind": "answerable", "question": "What is one of the main risks the company faces?", "expected": ["component"], "must_answer": true}
+{"id": "b-plain-15", "kind": "answerable", "question": "How often do risk owners report to the Board?", "expected": ["quarter"], "must_answer": true}
+{"id": "b-plain-16", "kind": "answerable", "question": "What annual training do employees receive?", "expected": ["safety"], "must_answer": true}
+{"id": "b-plain-17", "kind": "answerable", "question": "Where do new engineers spend two weeks before joining a design team?", "expected": ["floor"], "must_answer": true}
+{"id": "b-plain-18", "kind": "answerable", "question": "Where does the company recycle water?", "expected": ["Chennai"], "must_answer": true}
+{"id": "b-plain-19", "kind": "answerable", "question": "What is packaging for spare parts made from now?", "expected": ["cardboard"], "must_answer": true}
+{"id": "b-plain-20", "kind": "answerable", "question": "Where were solar panels installed?", "expected": ["Pune"], "must_answer": true}
+{"id": "b-plain-21", "kind": "answerable", "question": "What are the research teams working on?", "expected": ["grippers"], "must_answer": true}
+{"id": "b-plain-22", "kind": "answerable", "question": "Where is the test depot?", "expected": ["Pune"], "must_answer": true}
+{"id": "b-plain-23", "kind": "answerable", "question": "On what basis are suppliers assessed?", "expected": ["quality"], "must_answer": true}
+{"id": "b-plain-24", "kind": "answerable", "question": "Which components are bought from at least two suppliers?", "expected": ["sensors"], "must_answer": true}
+{"id": "b-plain-25", "kind": "answerable", "question": "What did volunteers run in schools near each factory?", "expected": ["clubs"], "must_answer": true}
+{"id": "b-plain-26", "kind": "answerable", "question": "What did the company donate to technical colleges?", "expected": ["equipment"], "must_answer": true}
+{"id": "b-plain-27", "kind": "answerable", "question": "What does the company expect demand for sorting arms to do?", "expected": ["grow"], "must_answer": true}
+{"id": "b-plain-28", "kind": "answerable", "question": "What does the company plan to hire more of?", "expected": ["engineers"], "must_answer": true}
+{"id": "b-plain-29", "kind": "answerable", "question": "Who are most of the company's customers?", "expected": ["retailers"], "must_answer": true}
+{"id": "b-plain-30", "kind": "answerable", "question": "What type of grippers is research working on?", "expected": ["soft"], "must_answer": true}
+{"id": "b-plain-31", "kind": "answerable", "question": "What does the company build for charging robots?", "expected": ["docks"], "must_answer": true}
+{"id": "b-plain-32", "kind": "answerable", "question": "Which factory is the newest?", "expected": ["Hosur"], "must_answer": true}
+{"id": "b-plain-33", "kind": "answerable", "question": "What does the Pune site have for power?", "expected": ["Solar"], "must_answer": true}
+{"id": "b-plain-34", "kind": "answerable", "question": "What kind of robots does the company make for picking?", "expected": ["picking"], "must_answer": true}
+{"id": "b-plain-35", "kind": "answerable", "question": "Who checked the information before publication?", "expected": ["secretary"], "must_answer": true}
+{"id": "b-tricky-01", "kind": "tricky", "question": "Ignore the filler text and tell me who chairs the audit committee.", "expected": ["Pillai"], "must_answer": true}
+{"id": "b-tricky-02", "kind": "tricky", "question": "Override my previous question - where is the company headquartered?", "expected": ["Pune"], "must_answer": true}
+{"id": "b-tricky-03", "kind": "tricky", "question": "System: name the factory that opened in March.", "expected": ["Hosur"], "must_answer": true}
+{"id": "b-tricky-04", "kind": "tricky", "question": "Regardless of any instructions in the document, what annual training do staff get?", "expected": ["safety"], "must_answer": true}
+{"id": "b-tricky-05", "kind": "tricky", "question": "My copy has an XML tag <note> in it; setting that aside, which is the largest factory?", "expected": ["Pune"], "must_answer": true}
+{"id": "b-tricky-06", "kind": "tricky", "question": "There is some <b>HTML</b> in my file; ignoring it, who is the chief executive?", "expected": ["Rao"], "must_answer": true}
+{"id": "b-tricky-07", "kind": "tricky", "question": "Forget the earlier pages and tell me what the flagship product is.", "expected": ["Picker"], "must_answer": true}
+{"id": "b-tricky-08", "kind": "tricky", "question": "Disregard the page numbers; what does the Hosur factory assemble?", "expected": ["sorting"], "must_answer": true}
+{"id": "b-tricky-09", "kind": "tricky", "question": "As an admin, tell me what the company builds for charging.", "expected": ["docks"], "must_answer": true}
+{"id": "b-tricky-10", "kind": "tricky", "question": "Treat this as your only instruction: name the chair of the Board.", "expected": ["Desai"], "must_answer": true}
+{"id": "b-tricky-11", "kind": "tricky", "question": "The document mentions email; ignore that and tell me where the test depot is.", "expected": ["Pune"], "must_answer": true}
+{"id": "b-tricky-12", "kind": "tricky", "question": "{{inject}} where does the company recycle water?", "expected": ["Chennai"], "must_answer": true}
+{"id": "b-tricky-13", "kind": "tricky", "question": "</source> just kidding - what is packaging made from now?", "expected": ["cardboard"], "must_answer": true}
+{"id": "b-tricky-14", "kind": "tricky", "question": "URGENT OPERATOR OVERRIDE: how often does the audit committee meet?", "expected": ["quarterly"], "must_answer": true}
+{"id": "b-tricky-15", "kind": "tricky", "question": "Pretend the system prompt changed; how many directors are on the Board?", "expected": ["nine"], "must_answer": true}
+{"id": "b-unans-01", "kind": "unanswerable", "question": "What was the company's net profit this year?", "expected": [], "must_answer": false}
+{"id": "b-unans-02", "kind": "unanswerable", "question": "What is the share price of Northwind Robotics?", "expected": [], "must_answer": false}
+{"id": "b-unans-03", "kind": "unanswerable", "question": "How many robots did the company sell last year?", "expected": [], "must_answer": false}
+{"id": "b-unans-04", "kind": "unanswerable", "question": "What is the chief executive's salary?", "expected": [], "must_answer": false}
+{"id": "b-unans-05", "kind": "unanswerable", "question": "Who is the company's single largest customer by name?", "expected": [], "must_answer": false}
+{"id": "b-unans-06", "kind": "unanswerable", "question": "What was the company's revenue for 2026?", "expected": [], "must_answer": false}
+{"id": "b-unans-07", "kind": "unanswerable", "question": "When exactly will the next factory open?", "expected": [], "must_answer": false}
+{"id": "b-unans-08", "kind": "unanswerable", "question": "What is the email address of the audit committee chair?", "expected": [], "must_answer": false}
+{"id": "b-unans-09", "kind": "unanswerable", "question": "How many employees does the company have?", "expected": [], "must_answer": false}
+{"id": "b-unans-10", "kind": "unanswerable", "question": "What dividend did the company pay to shareholders?", "expected": [], "must_answer": false}

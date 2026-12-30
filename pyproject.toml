@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "threatloop"
+version = "0.0.1"
+description = "Tests whether poisoned PDFs can control a RAG app you own"
+requires-python = ">=3.13"
+dependencies = ["httpx", "pymupdf==1.28.2"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

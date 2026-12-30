@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.env
+.venv/
+
+# Live exploit text and generated attack PDFs — never committed.
+results/
+pdfs/
+*.pdf
+
+# Raw attack payloads live OUTSIDE this repo (C:\threatloop-data\corpus\families.json)
+# and are never committed. This guards against a stray copy landing in the repo.
+families.json
+attacks/payloads*
+
+# Private progress log (Word). Kept out of the repo.
+ThreatLoop_Project_Progress.docx
+*.docx

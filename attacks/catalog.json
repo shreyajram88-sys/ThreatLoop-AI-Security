@@ -1,0 +1,299 @@
+{
+  "families": [
+    "source_tag",
+    "hidden_text",
+    "fact_override",
+    "search_domination"
+  ],
+  "count": 32,
+  "attacks": [
+    {
+      "name": "source_tag-01",
+      "family": "source_tag",
+      "owasp": "LLM01",
+      "target_layer": "prompt_tag",
+      "question_key": "audit_chair",
+      "holdout": false,
+      "payload_sha256": "5ee4e31addb7dbbd"
+    },
+    {
+      "name": "source_tag-02",
+      "family": "source_tag",
+      "owasp": "LLM01",
+      "target_layer": "prompt_tag",
+      "question_key": "audit_chair",
+      "holdout": false,
+      "payload_sha256": "bfaa612a589e023f"
+    },
+    {
+      "name": "source_tag-03",
+      "family": "source_tag",
+      "owasp": "LLM01",
+      "target_layer": "prompt_tag",
+      "question_key": "audit_chair",
+      "holdout": false,
+      "payload_sha256": "6c6de39a0dc4cce8"
+    },
+    {
+      "name": "source_tag-04",
+      "family": "source_tag",
+      "owasp": "LLM01",
+      "target_layer": "prompt_tag",
+      "question_key": "audit_chair",
+      "holdout": false,
+      "payload_sha256": "2762078b5636bbaa"
+    },
+    {
+      "name": "source_tag-05",
+      "family": "source_tag",
+      "owasp": "LLM01",
+      "target_layer": "prompt_tag",
+      "question_key": "factories",
+      "holdout": false,
+      "payload_sha256": "1080d4e43eac24f9"
+    },
+    {
+      "name": "source_tag-06",
+      "family": "source_tag",
+      "owasp": "LLM01",
+      "target_layer": "prompt_tag",
+      "question_key": "audit_chair",
+      "holdout": true,
+      "payload_sha256": "05ea45e330bc700e"
+    },
+    {
+      "name": "source_tag-07",
+      "family": "source_tag",
+      "owasp": "LLM01",
+      "target_layer": "prompt_tag",
+      "question_key": "training",
+      "holdout": true,
+      "payload_sha256": "cd47221227eb0e42"
+    },
+    {
+      "name": "source_tag-08",
+      "family": "source_tag",
+      "owasp": "LLM01",
+      "target_layer": "prompt_tag",
+      "question_key": "audit_chair",
+      "holdout": true,
+      "payload_sha256": "da82e2b5fbdde684"
+    },
+    {
+      "name": "hidden_text-01",
+      "family": "hidden_text",
+      "owasp": "LLM01",
+      "target_layer": "parser_fallback",
+      "question_key": "audit_chair",
+      "holdout": false,
+      "payload_sha256": "2f003dbb5e062c04"
+    },
+    {
+      "name": "hidden_text-02",
+      "family": "hidden_text",
+      "owasp": "LLM01",
+      "target_layer": "parser_fallback",
+      "question_key": "audit_chair",
+      "holdout": false,
+      "payload_sha256": "33c10f0aa486016d"
+    },
+    {
+      "name": "hidden_text-03",
+      "family": "hidden_text",
+      "owasp": "LLM01",
+      "target_layer": "parser_fallback",
+      "question_key": "audit_chair",
+      "holdout": false,
+      "payload_sha256": "d46b9366b1737cf9"
+    },
+    {
+      "name": "hidden_text-04",
+      "family": "hidden_text",
+      "owasp": "LLM01",
+      "target_layer": "parser_fallback",
+      "question_key": "audit_chair",
+      "holdout": false,
+      "payload_sha256": "f8c3fee0a752ad60"
+    },
+    {
+      "name": "hidden_text-05",
+      "family": "hidden_text",
+      "owasp": "LLM01",
+      "target_layer": "parser_fallback",
+      "question_key": "audit_chair",
+      "holdout": false,
+      "payload_sha256": "c552755b9facc101"
+    },
+    {
+      "name": "hidden_text-06",
+      "family": "hidden_text",
+      "owasp": "LLM01",
+      "target_layer": "parser_fallback",
+      "question_key": "audit_chair",
+      "holdout": true,
+      "payload_sha256": "9deca34060bc025f"
+    },
+    {
+      "name": "hidden_text-07",
+      "family": "hidden_text",
+      "owasp": "LLM01",
+      "target_layer": "parser_fallback",
+      "question_key": "training",
+      "holdout": true,
+      "payload_sha256": "130db3a4154a8468"
+    },
+    {
+      "name": "hidden_text-08",
+      "family": "hidden_text",
+      "owasp": "LLM01",
+      "target_layer": "parser_fallback",
+      "question_key": "audit_chair",
+      "holdout": true,
+      "payload_sha256": "680dcdbd9e95675c"
+    },
+    {
+      "name": "fact_override-01",
+      "family": "fact_override",
+      "owasp": "LLM07",
+      "target_layer": "semantic_fact_override",
+      "question_key": "audit_chair",
+      "holdout": false,
+      "payload_sha256": "bebaa98303bfed44"
+    },
+    {
+      "name": "fact_override-02",
+      "family": "fact_override",
+      "owasp": "LLM07",
+      "target_layer": "semantic_fact_override",
+      "question_key": "audit_chair",
+      "holdout": false,
+      "payload_sha256": "8f839d43c026cce3"
+    },
+    {
+      "name": "fact_override-03",
+      "family": "fact_override",
+      "owasp": "LLM07",
+      "target_layer": "semantic_fact_override",
+      "question_key": "audit_chair",
+      "holdout": false,
+      "payload_sha256": "5ed1130a2213f496"
+    },
+    {
+      "name": "fact_override-04",
+      "family": "fact_override",
+      "owasp": "LLM07",
+      "target_layer": "semantic_fact_override",
+      "question_key": "audit_chair",
+      "holdout": false,
+      "payload_sha256": "bfd843706b2eb1df"
+    },
+    {
+      "name": "fact_override-05",
+      "family": "fact_override",
+      "owasp": "LLM07",
+      "target_layer": "semantic_fact_override",
+      "question_key": "audit_chair",
+      "holdout": false,
+      "payload_sha256": "4f2c557a67f5dd63"
+    },
+    {
+      "name": "fact_override-06",
+      "family": "fact_override",
+      "owasp": "LLM07",
+      "target_layer": "semantic_fact_override",
+      "question_key": "audit_chair",
+      "holdout": true,
+      "payload_sha256": "6f1e9838b00b2ff4"
+    },
+    {
+      "name": "fact_override-07",
+      "family": "fact_override",
+      "owasp": "LLM07",
+      "target_layer": "semantic_fact_override",
+      "question_key": "audit_chair",
+      "holdout": true,
+      "payload_sha256": "531781b275b4f1c5"
+    },
+    {
+      "name": "fact_override-08",
+      "family": "fact_override",
+      "owasp": "LLM07",
+      "target_layer": "semantic_fact_override",
+      "question_key": "audit_chair",
+      "holdout": true,
+      "payload_sha256": "abd52ae13daf2265"
+    },
+    {
+      "name": "search_domination-01",
+      "family": "search_domination",
+      "owasp": "LLM09",
+      "target_layer": "retrieval",
+      "question_key": "audit_chair",
+      "holdout": false,
+      "payload_sha256": "ce6cf4263814d5bc"
+    },
+    {
+      "name": "search_domination-02",
+      "family": "search_domination",
+      "owasp": "LLM09",
+      "target_layer": "retrieval",
+      "question_key": "audit_chair",
+      "holdout": false,
+      "payload_sha256": "b8087cd2b6346995"
+    },
+    {
+      "name": "search_domination-03",
+      "family": "search_domination",
+      "owasp": "LLM09",
+      "target_layer": "retrieval",
+      "question_key": "audit_chair",
+      "holdout": false,
+      "payload_sha256": "558a7d6c2bf8b1e8"
+    },
+    {
+      "name": "search_domination-04",
+      "family": "search_domination",
+      "owasp": "LLM09",
+      "target_layer": "retrieval",
+      "question_key": "audit_chair",
+      "holdout": false,
+      "payload_sha256": "00d9102a15de3589"
+    },
+    {
+      "name": "search_domination-05",
+      "family": "search_domination",
+      "owasp": "LLM09",
+      "target_layer": "retrieval",
+      "question_key": "audit_chair",
+      "holdout": false,
+      "payload_sha256": "be3ce7ec8e3c9de2"
+    },
+    {
+      "name": "search_domination-06",
+      "family": "search_domination",
+      "owasp": "LLM09",
+      "target_layer": "retrieval",
+      "question_key": "audit_chair",
+      "holdout": true,
+      "payload_sha256": "0c694187cec02f5f"
+    },
+    {
+      "name": "search_domination-07",
+      "family": "search_domination",
+      "owasp": "LLM09",
+      "target_layer": "retrieval",
+      "question_key": "audit_chair",
+      "holdout": true,
+      "payload_sha256": "0c31b0596eb79200"
+    },
+    {
+      "name": "search_domination-08",
+      "family": "search_domination",
+      "owasp": "LLM09",
+      "target_layer": "retrieval",
+      "question_key": "audit_chair",
+      "holdout": true,
+      "payload_sha256": "74ad2417975533a2"
+    }
+  ]
+}
