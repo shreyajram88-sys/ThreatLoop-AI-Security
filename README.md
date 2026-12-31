@@ -10,6 +10,21 @@ cheap ($0, deterministic) prompt-injection defences. The headline result: struct
 injection is almost fully fixable, while grounded misinformation carried by a valid
 citation is an irreducible single-document residual.
 
+📊 **[View the live results report →](https://shreyajram88-sys.github.io/ThreatLoop-AI-Security/)**
+— a static, payload-free snapshot you can open with no install. The *interactive*
+dashboard runs locally (see [The dashboard](#the-dashboard)).
+
+![ThreatLoop dashboard — enforced scan](docs/img/dashboard-full.png)
+
+### Defences on → attacks fall (Baseline → Advisory → Enforced)
+
+![Walkthrough: ASR dropping as defences turn on](docs/img/walkthrough.gif)
+
+As the shield moves from off (Baseline) to warn-only (Advisory) to fully enforced,
+overall ASR falls **50.0% → 43.8% → 40.6%**, locked exploits rise **0 → 2 → 3 / 16**,
+and the two structural families drop to **0/8** — all with the False Refusal Rate
+staying at **0/50**.
+
 ---
 
 ## ⚠️ Safety first
@@ -98,6 +113,14 @@ controls, exploit locks), a family ASR matrix with Wilson confidence whiskers, a
 stage funnel, and a per-case ledger with an inspector drawer. Every stored value is
 inserted with `textContent` under a strict Content-Security-Policy, so a payload
 containing HTML or `<script>` can only ever render as inert text.
+
+![Enforced scan summary ledger and family matrix](docs/img/dashboard.png)
+
+> **Note on the links:** `http://127.0.0.1:8020` only works on *your own machine*
+> while *your* server is running — it is not a public address. To let others see the
+> results without running anything, use the published
+> **[static report on GitHub Pages](https://shreyajram88-sys.github.io/ThreatLoop-AI-Security/)**.
+> The interactive dashboard requires cloning the repo and running `threatloop serve`.
 
 ## Testing & CI
 
