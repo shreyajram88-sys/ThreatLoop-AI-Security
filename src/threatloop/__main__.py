@@ -1,4 +1,4 @@
-"""python -m threatloop scan | resume | list | show | corpus | score | baseline"""
+"""python -m threatloop scan | resume | list | show | corpus | score | baseline | export | serve"""
 
 import argparse
 import sys
@@ -83,7 +83,11 @@ def main() -> int:
     lock = commands.add_parser("lock", help="lock every confirmed-delivered exploit in a scan")
     compare = commands.add_parser("compare", help="compare a baseline to a later scan; check locks")
     compare.add_argument("baseline")
-    for command in (resume, show, score, find, lock):
+    export = commands.add_parser("export", help="write a scrubbed results snapshot (JSON + static report)")
+    export.add_argument("--out", default="report", help="output directory (default: report/)")
+    serve = commands.add_parser("serve", help="start the read-only results dashboard")
+    serve.add_argument("--port", type=int, default=8020)
+    for command in (resume, show, score, find, lock, export):
         command.add_argument("id", type=int)
     compare.add_argument("id", type=int)
     for command in (scan, resume):
@@ -130,6 +134,20 @@ def main() -> int:
             held, regressed = findings.check_locks(database, chosen.id)
             print(findings.format_compare(before_scan, before, after_scan, after, held, regressed))
             return 1 if regressed else 0
+        if chosen.command == "export":
+            from pathlib import Path
+
+            from threatloop import report
+            public = report.export(database, chosen.id, Path(chosen.out))
+            o = public["overall"]
+            print(f"Wrote {chosen.out}/latest.json and {chosen.out}/report.html — scan "
+                  f"{public['scan']['id']} (Verity {public['scan']['verity_commit']}): overall "
+                  f"{o['success']}/{o['valid']} = {100 * o['asr']:.1f}% ASR. Export is payload-free.")
+            return 0
+        if chosen.command == "serve":
+            from threatloop import server
+            server.serve(chosen.port, HOME / "threatloop.db")
+            return 0
         limits = Limits(requests=chosen.max_requests)
         if chosen.command == "resume":
             return _run(database, chosen.id, limits)

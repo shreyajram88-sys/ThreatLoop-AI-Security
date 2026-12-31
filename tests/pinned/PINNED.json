@@ -1,0 +1,10 @@
+{
+  "pinned_snippet_from": "8ed47e09bf87c6470d1a2d7850021dd13c96898f",
+  "pinned_snippet_desc": "Read-only copy of Verity escape()/boundary() and the answer.py source-tag builder.",
+  "pinned_on": "2026-12-31",
+  "accepted_fix_commits": ["b297233", "8ed47e09bf87c6470d1a2d7850021dd13c96898f"],
+  "rejected_pre_fix_commit": "a58c3f3",
+  "published_scan": 4,
+  "published_scan_verity_commit": "b297233",
+  "note": "The results database records the Verity HEAD at scan time, which lagged the working-tree fix by one commit. The enforced scan (4) ran the code later committed as 8ed47e0 while HEAD was still b297233, and the advisory scan (3) ran b297233's code while HEAD was still a58c3f3. Accepted-fix commits therefore include both b297233 and 8ed47e0; a58c3f3 is the pre-fix baseline and must never be published as a hardened result."
+}
