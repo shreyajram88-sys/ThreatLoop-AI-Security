@@ -10,7 +10,8 @@ requires-python = ">=3.13"
 dependencies = ["httpx", "pymupdf==1.28.2"]
 
 [project.optional-dependencies]
-dev = ["pytest"]
+web = ["fastapi", "uvicorn[standard]"]
+dev = ["pytest", "fastapi", "uvicorn[standard]"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

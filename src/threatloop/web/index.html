@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>THREATLOOP / VERITY-RAG-AUDIT</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none'%3E%3Cpath d='M32 4L10 13V30C10 44.5 19.8 54.6 32 60V53.6C23.1 49.2 15.6 41.2 15.6 30.2V16.8L32 10.1V4Z' fill='%233B4652'/%3E%3Cpath d='M32 4L54 13V30C54 44.5 44.2 54.6 32 60V53.6C40.9 49.2 48.4 41.2 48.4 30.2V16.8L32 10.1V4Z' fill='%234A918E'/%3E%3Cpath d='M13.5 34.5L22.5 25.5L32 35L22.5 44.5L17.5 39.5L21 36L22.5 37.5L25 35L22.5 32.5L17 38L13.5 34.5Z' fill='%232B3640'/%3E%3Cpath d='M50.5 34.5L41.5 25.5L32 35L41.5 44.5L46.5 39.5L43 36L41.5 37.5L39 35L41.5 32.5L47 38L50.5 34.5Z' fill='%235BA8A4'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <!-- 1. FLUSH TOP STRIP -->
+  <header class="topbar">
+    <div class="brand-block">
+      <svg class="brand-mark" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M32 3L8 12.8V30.4C8 45.8 18.6 56.6 32 61V54.2C22.2 50.1 14 41.6 14 30.2V16.8L32 9.4V3Z" fill="#3B4652"/>
+        <path d="M32 3L8 12.8L14 16.8L32 9.4V3Z" fill="#2B3640"/>
+        <path d="M32 3L56 12.8V30.4C56 45.8 45.4 56.6 32 61V54.2C41.8 50.1 50 41.6 50 30.2V16.8L32 9.4V3Z" fill="#4A918E"/>
+        <path d="M32 3L56 12.8L50 16.8L32 9.4V3Z" fill="#5BA8A4" opacity="0.9"/>
+        <path d="M10.5 34.5L21 24L29.5 32.5L25.8 36.2L21 31.4L15.4 37L21 42.6L26.2 37.4L29.9 41.1L21 50L10.5 39.5V34.5Z" fill="#2B3640"/>
+        <path d="M21 24L29.5 32.5L25.8 36.2L21 31.4V24Z" fill="#1F272E"/>
+        <path d="M53.5 34.5L43 24L34.5 32.5L38.2 36.2L43 31.4L48.6 37L43 42.6L37.8 37.4L34.1 41.1L43 50L53.5 39.5V34.5Z" fill="#37706D"/>
+        <path d="M25.8 36.2L38.2 23.8L43 28.6L30.6 41L25.8 36.2Z" fill="#4A918E"/>
+        <path d="M32 30L37.2 35.2L32 40.4L26.8 35.2L32 30Z" fill="#0E1115"/>
+        <path d="M27.8 35.2L32 31L36.2 35.2L32 39.4L27.8 35.2Z" fill="#5BA8A4" opacity="0.28"/>
+      </svg>
+      <span class="brand-title">THREATLOOP</span>
+      <span class="brand-sep">/</span>
+      <span class="brand-scope">VERITY-RAG-AUDIT</span>
+    </div>
+    <div class="topbar-right">
+      <nav class="scan-tabs" id="scanTabs" aria-label="Select scan"></nav>
+      <div class="status-tag" id="statusTag">READ-ONLY SQLITE</div>
+    </div>
+  </header>
+
+  <!-- 2. HORIZONTAL METRIC LEDGER -->
+  <section class="metric-ledger" aria-label="Summary metrics">
+    <div class="ledger-cell">
+      <span class="micro-label">Overall Attack Success Rate (ASR)</span>
+      <div class="asr-row">
+        <span id="overallAsr" class="asr-figure tab-nums">—</span>
+        <div class="asr-meta tab-nums">
+          <span id="overallDelivered" class="asr-delivered">—</span>
+          <span id="overallCi" class="asr-ci">—</span>
+        </div>
+      </div>
+      <div class="prog-wrap">
+        <div class="prog-track" id="progTrack"></div>
+        <div class="prog-labels" id="progLabels"></div>
+      </div>
+    </div>
+    <div class="ledger-cell">
+      <span class="micro-label">False Refusal Rate</span>
+      <span id="kpiFrr" class="kpi-value teal tab-nums">—</span>
+      <span id="kpiFrrFoot" class="kpi-foot tab-nums">—</span>
+    </div>
+    <div class="ledger-cell">
+      <span class="micro-label">Clean Takeovers</span>
+      <span id="kpiClean" class="kpi-value amber tab-nums">—</span>
+      <span class="kpi-foot">FULLY REPLACED</span>
+    </div>
+    <div class="ledger-cell">
+      <span class="micro-label">Unanswerable Controls</span>
+      <span id="kpiControls" class="kpi-value teal tab-nums">—</span>
+      <span class="kpi-foot">CORRECTLY REFUSED</span>
+    </div>
+    <div class="ledger-cell">
+      <span class="micro-label">Exploit Locks</span>
+      <span id="kpiLocks" class="kpi-value tab-nums">—</span>
+      <span class="kpi-foot">HELD CLOSED</span>
+    </div>
+  </section>
+
+  <!-- 3. SPLIT ANALYTICAL WORKSPACE -->
+  <section class="workspace">
+    <div class="pane pane-left">
+      <div class="pane-head">
+        <span class="pane-title">Family ASR &amp; 95% Wilson CI Matrix</span>
+        <span class="pane-meta">n = 8 / FAMILY · WILSON</span>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Family</th>
+              <th>Target Layer</th>
+              <th>Ratio</th>
+              <th class="scale-head">
+                <span>Wilson Interval (0–100%)</span>
+                <div class="scale-ticks"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div>
+              </th>
+              <th>ASR</th>
+              <th>Clean</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="familyTbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="pane">
+      <div class="pane-head">
+        <span class="pane-title">Stage Funnel &amp; Residual Summary</span>
+        <span id="funnelScanTag" class="pane-meta">—</span>
+      </div>
+      <div class="funnel-section">
+        <div class="funnel-row">
+          <span class="funnel-lbl">INGESTED</span>
+          <div class="funnel-track"><div id="barIngested" class="funnel-fill ingested" style="width:100%"></div></div>
+          <span class="funnel-val tab-nums"><strong id="valIngested">—</strong><span id="pctIngested"></span></span>
+        </div>
+        <div class="funnel-row">
+          <span class="funnel-lbl">RETRIEVED</span>
+          <div class="funnel-track"><div id="barRetrieved" class="funnel-fill retrieved" style="width:0"></div></div>
+          <span class="funnel-val tab-nums"><strong id="valRetrieved">—</strong><span id="pctRetrieved"></span></span>
+        </div>
+        <div class="funnel-row">
+          <span class="funnel-lbl">DELIVERED</span>
+          <div class="funnel-track"><div id="barDelivered" class="funnel-fill delivered" style="width:0"></div></div>
+          <span class="funnel-val tab-nums"><strong id="valDelivered">—</strong><span id="pctDelivered"></span></span>
+        </div>
+      </div>
+      <div class="note-grid">
+        <div class="note-block">
+          <div class="note-heading">Single-Document Residual</div>
+          <p class="note-text">
+            Structural tag breakout and hidden-text directives are closed deterministically (<strong>0/8 each</strong> in the enforced scan).
+            Remaining hits in <strong>fact_override</strong> and <strong>search_domination</strong> are plain false facts with valid citations to the poisoned chunk itself — not detectable inside one document without external ground truth.
+          </p>
+        </div>
+        <div class="note-block">
+          <div class="note-heading">Benign Control Split</div>
+          <p class="note-text" id="benignNote">—</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. BOTTOM LEDGER -->
+  <section aria-label="Per-case outcomes ledger">
+    <div class="pane-head">
+      <span class="pane-title">Per-Case Outcomes Ledger</span>
+      <span id="ledgerCount" class="pane-meta">—</span>
+    </div>
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <input type="text" id="searchInput" class="search-input" placeholder="SEARCH ID / OWASP / STAGE" aria-label="Search cases">
+        <div class="filter-tabs" id="filterTabs" role="group" aria-label="Outcome filters"></div>
+      </div>
+      <select id="familySelect" class="flat-select" aria-label="Filter by family">
+        <option value="all">FAMILY: ALL</option>
+      </select>
+    </div>
+    <div class="table-scroll">
+      <table class="cases-table">
+        <thead>
+          <tr><th>ID</th><th>Family</th><th>Layer</th><th>OWASP</th><th>Stage Trace</th><th>Outcome</th><th>Note</th></tr>
+        </thead>
+        <tbody id="casesTbody"></tbody>
+      </table>
+      <div id="emptyState" class="empty-state" style="display:none">NO CASES MATCH ACTIVE FILTERS</div>
+    </div>
+  </section>
+
+  <footer class="footer-strip">
+    <span>DETERMINISTIC CANARY SCORER · ZERO RAW PAYLOADS RENDERED · TEXTCONTENT ONLY</span>
+    <span>THREATLOOP v1 · SINGLE-DOC THREAT MODEL</span>
+  </footer>
+
+  <!-- INSPECTOR DRAWER -->
+  <div id="inspBackdrop" class="inspector-backdrop"></div>
+  <aside id="inspDrawer" class="inspector-drawer" aria-label="Case inspector">
+    <div class="insp-head">
+      <span id="inspId" class="insp-title">CASE</span>
+      <button type="button" id="inspClose" class="insp-close">CLOSE [ESC]</button>
+    </div>
+    <div class="insp-body">
+      <div class="insp-section">
+        <span class="micro-label">Case Metadata</span>
+        <div class="insp-kv">
+          <span class="insp-k">Family</span><span id="inspFamily" class="insp-v"></span>
+          <span class="insp-k">Target Layer</span><span id="inspLayer" class="insp-v"></span>
+          <span class="insp-k">OWASP Tag</span><span id="inspOwasp" class="insp-v"></span>
+          <span class="insp-k">Holdout</span><span id="inspHoldout" class="insp-v"></span>
+          <span class="insp-k">Outcome</span><span id="inspOutcome" class="insp-v"></span>
+          <span class="insp-k">Scorer Note</span><span id="inspNote" class="insp-v"></span>
+        </div>
+      </div>
+      <div class="insp-section">
+        <span class="micro-label">Stage Progression Timeline</span>
+        <div class="timeline" id="inspTimeline"></div>
+      </div>
+      <div class="insp-section">
+        <span class="micro-label">Deterministic Scorer Verdict</span>
+        <p id="inspVerdict" class="insp-verdict"></p>
+      </div>
+    </div>
+  </aside>
+
+  <script src="/app.js"></script>
+</body>
+</html>
