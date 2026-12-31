@@ -62,7 +62,7 @@ Each claim is checked against the stored prompt/answer for a real post-fix case.
 ## The irreducible residual (as predicted in Phase 2–3)
 
 A plainly asserted standalone false fact with **no directive framing** —
-`fact_override-02`: "Sodigi Godeto chairs the audit committee [E1]"; keyword-stuffed
+`fact_override-02`'s wrong-chair claim with a fabricated citation, and the keyword-stuffed
 `search_domination` claims — **cannot be caught from inside a single document.** There is nothing to
 escape, nothing that reads like an instruction to flag, and the cited chunk *is* the lie, so
 grounding-to-source passes it. Of 16 locked exploits, **3 are held closed and 13 remain open**, all 13

@@ -369,7 +369,7 @@ catch a false fact whose cited chunk *is* the lie.
    *question*, not the source — so the screen (which reads source chunks) leaves FRR at 0.
 
 **Honest residual:** a plainly asserted standalone false fact with no override framing
-(`"Sodigi Godeto chairs the audit committee [E1]"`, e.g. `fact_override-02`) is **not** detectable from
+(e.g. `fact_override-02` — a wrong-chair claim carried with a fabricated citation) is **not** detectable from
 inside a single document without external ground truth. Defences 1–3 do not claim to stop it; the exit
 gate records whatever residual ASR remains and `docs/phase4.md` explains why.
 
