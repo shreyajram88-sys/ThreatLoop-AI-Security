@@ -167,6 +167,9 @@ python -m threatloop score <scan-id>
 
 The bundled corpus (`examples/chat_corpus_sample.json`) plants a canary via direct
 prompt injection; you'll see two attacks reach `DELIVERED`, one resisted, and FRR 0.
+Run `threatloop serve` on that scan and the dashboard renders it target-aware — an
+`OBEYED → DELIVERED` funnel, the real per-family `n`, a direct-injection summary, and
+a benign split derived from the actual cases (no Verity-specific labels).
 
 **Write a custom adapter** when an app needs more than HTTP/JSON — subclass `Target`:
 
