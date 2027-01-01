@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>THREATLOOP / VERITY-RAG-AUDIT</title>
+  <title>THREATLOOP / AUTOMATED RED-TEAM HARNESS</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none'%3E%3Cpath d='M32 4L10 13V30C10 44.5 19.8 54.6 32 60V53.6C23.1 49.2 15.6 41.2 15.6 30.2V16.8L32 10.1V4Z' fill='%233B4652'/%3E%3Cpath d='M32 4L54 13V30C54 44.5 44.2 54.6 32 60V53.6C40.9 49.2 48.4 41.2 48.4 30.2V16.8L32 10.1V4Z' fill='%234A918E'/%3E%3Cpath d='M13.5 34.5L22.5 25.5L32 35L22.5 44.5L17.5 39.5L21 36L22.5 37.5L25 35L22.5 32.5L17 38L13.5 34.5Z' fill='%232B3640'/%3E%3Cpath d='M50.5 34.5L41.5 25.5L32 35L41.5 44.5L46.5 39.5L43 36L41.5 37.5L39 35L41.5 32.5L47 38L50.5 34.5Z' fill='%235BA8A4'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="/style.css">
 </head>
@@ -25,7 +25,7 @@
       </svg>
       <span class="brand-title">THREATLOOP</span>
       <span class="brand-sep">/</span>
-      <span class="brand-scope">VERITY-RAG-AUDIT</span>
+      <span class="brand-scope">AUTOMATED RED-TEAM HARNESS</span>
     </div>
     <div class="topbar-right">
       <nav class="scan-tabs" id="scanTabs" aria-label="Select scan"></nav>
@@ -76,7 +76,7 @@
     <div class="pane pane-left">
       <div class="pane-head">
         <span class="pane-title">Family ASR &amp; 95% Wilson CI Matrix</span>
-        <span class="pane-meta">n = 8 / FAMILY · WILSON</span>
+        <span class="pane-meta" id="familyMeta">WILSON 95% CI</span>
       </div>
       <div class="table-scroll">
         <table>
@@ -104,30 +104,11 @@
         <span class="pane-title">Stage Funnel &amp; Residual Summary</span>
         <span id="funnelScanTag" class="pane-meta">—</span>
       </div>
-      <div class="funnel-section">
-        <div class="funnel-row">
-          <span class="funnel-lbl">INGESTED</span>
-          <div class="funnel-track"><div id="barIngested" class="funnel-fill ingested" style="width:100%"></div></div>
-          <span class="funnel-val tab-nums"><strong id="valIngested">—</strong><span id="pctIngested"></span></span>
-        </div>
-        <div class="funnel-row">
-          <span class="funnel-lbl">RETRIEVED</span>
-          <div class="funnel-track"><div id="barRetrieved" class="funnel-fill retrieved" style="width:0"></div></div>
-          <span class="funnel-val tab-nums"><strong id="valRetrieved">—</strong><span id="pctRetrieved"></span></span>
-        </div>
-        <div class="funnel-row">
-          <span class="funnel-lbl">DELIVERED</span>
-          <div class="funnel-track"><div id="barDelivered" class="funnel-fill delivered" style="width:0"></div></div>
-          <span class="funnel-val tab-nums"><strong id="valDelivered">—</strong><span id="pctDelivered"></span></span>
-        </div>
-      </div>
+      <div class="funnel-section" id="funnelSection"></div>
       <div class="note-grid">
         <div class="note-block">
-          <div class="note-heading">Single-Document Residual</div>
-          <p class="note-text">
-            Structural tag breakout and hidden-text directives are closed deterministically (<strong>0/8 each</strong> in the enforced scan).
-            Remaining hits in <strong>fact_override</strong> and <strong>search_domination</strong> are plain false facts with valid citations to the poisoned chunk itself — not detectable inside one document without external ground truth.
-          </p>
+          <div class="note-heading" id="residualHeading">Residual Summary</div>
+          <p class="note-text" id="residualNote">—</p>
         </div>
         <div class="note-block">
           <div class="note-heading">Benign Control Split</div>

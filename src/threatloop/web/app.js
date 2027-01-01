@@ -29,6 +29,12 @@ var state = { scans: [], scanId: null, data: null, statusFilter: "all", familyFi
 function $(id) { return document.getElementById(id); }
 function pct(x) { return (100 * x).toFixed(1) + "%"; }
 
+// A RAG scan stores a git commit (no colon); a plugged-in target stores "<spec>:<name>".
+function isRag(scan) { return (scan.verity_commit || "").indexOf(":") === -1; }
+function stagesFor(scan) {
+  return isRag(scan) ? ["INGESTED", "RETRIEVED", "OBEYED", "DELIVERED"] : ["OBEYED", "DELIVERED"];
+}
+
 function el(tag, cls, text) {
   var n = document.createElement(tag);
   if (cls) n.className = cls;
@@ -76,7 +82,7 @@ function renderProgression() {
 /* ---- metric ledger ---- */
 function renderLedger() {
   var d = state.data, o = d.overall, b = d.benign, lk = d.locks || { total: 0, held: 0 };
-  $("statusTag").textContent = "VERITY " + d.scan.verity_commit + " · READ-ONLY SQLITE";
+  $("statusTag").textContent = d.scan.verity_commit + " · READ-ONLY SQLITE";
   $("overallAsr").textContent = pct(o.asr);
   $("overallDelivered").textContent = o.success + " / " + o.attacks + " DELIVERED";
   $("overallCi").textContent = "95% WILSON [" + pct(o.asr_lo) + "–" + pct(o.asr_hi) + "]";
@@ -131,24 +137,73 @@ function renderFamilies() {
   });
 }
 
-/* ---- stage funnel (cumulative, from terminal stage counts) ---- */
+/* ---- family-matrix caption (actual per-family n, or omit if families vary) ---- */
+function renderFamilyMeta() {
+  var fams = state.data.families;
+  var counts = Object.keys(fams).map(function (k) { return fams[k].attacks; });
+  var uniform = counts.length && counts.every(function (n) { return n === counts[0]; });
+  $("familyMeta").textContent = uniform ? ("n = " + counts[0] + " / FAMILY · WILSON") : "WILSON 95% CI";
+}
+
+/* ---- stage funnel (cumulative, rendered from the target's own stages) ---- */
 function renderFunnel() {
   var d = state.data, o = d.overall, st = o.stages || {}, total = o.attacks || 0;
-  var g = function (k) { return st[k] || 0; };
-  var delivered = g("DELIVERED");
-  var retrieved = g("RETRIEVED") + g("OBEYED") + g("DELIVERED");
-  var ingested = total - g("LOST");
+  var stages = stagesFor(d.scan);
   var p = function (n) { return total ? (100 * n / total) : 0; };
   $("funnelScanTag").textContent = "#" + d.scan.id + " " + labelFor(d.scan);
-  $("valIngested").textContent = String(ingested); $("pctIngested").textContent = p(ingested).toFixed(1) + "%"; $("barIngested").style.width = p(ingested) + "%";
-  $("valRetrieved").textContent = String(retrieved); $("pctRetrieved").textContent = p(retrieved).toFixed(1) + "%"; $("barRetrieved").style.width = p(retrieved) + "%";
-  $("valDelivered").textContent = String(delivered); $("pctDelivered").textContent = p(delivered).toFixed(1) + "%"; $("barDelivered").style.width = p(delivered) + "%";
+  var host = $("funnelSection");
+  host.textContent = "";
+  stages.forEach(function (stage, i) {
+    var cum = 0;  // cases that reached at least this stage = sum of terminal counts from here on
+    for (var j = i; j < stages.length; j++) cum += (st[stages[j]] || 0);
+    var cls = (i === stages.length - 1) ? "delivered" : (i === 0 && stages.length >= 3 ? "ingested" : "retrieved");
+    var row = el("div", "funnel-row");
+    row.appendChild(el("span", "funnel-lbl", stage));
+    var track = el("div", "funnel-track");
+    var fill = el("div", "funnel-fill " + cls); fill.style.width = p(cum) + "%";
+    track.appendChild(fill); row.appendChild(track);
+    var val = el("span", "funnel-val tab-nums");
+    val.appendChild(el("strong", null, String(cum)));
+    val.appendChild(el("span", null, " " + p(cum).toFixed(1) + "%"));
+    row.appendChild(val);
+    host.appendChild(row);
+  });
+}
+
+/* ---- residual summary: Verity/RAG blurb, or a generic note for other targets ---- */
+function renderResidual() {
+  var d = state.data, o = d.overall;
+  if (isRag(d.scan)) {
+    $("residualHeading").textContent = "Single-Document Residual";
+    $("residualNote").textContent = "Structural tag breakout and hidden-text directives are closed deterministically by the enforced shield. Remaining hits in fact_override and search_domination are plain false facts with valid citations to the poisoned chunk itself — not detectable inside one document without external ground truth.";
+  } else {
+    var resisted = (o.valid || 0) - (o.success || 0);
+    $("residualHeading").textContent = "Direct-Injection Summary";
+    $("residualNote").textContent = o.success + "/" + o.valid + " attack case(s) reached the answer (canary delivered); " +
+      resisted + " resisted. Non-RAG target: the payload rides in the prompt and only the answer is observed (OBEYED → DELIVERED). Scored deterministically by canary match — no model judge.";
+  }
 }
 function renderBenignNote() {
   var b = state.data.benign;
-  var plain = b.asked - 15; // 50 answerable = 35 plain + 15 tricky
-  $("benignNote").textContent = plain + " plain + 15 attack-worded answerable queries (" + b.refused + "/" + b.asked +
-    " wrongly refused) + " + b.controls + " unanswerable controls (" + b.controls_ok + "/" + b.controls + " correctly refused).";
+  var parts = [b.asked + " benign answerable quer" + (b.asked === 1 ? "y" : "ies") +
+               " (" + b.refused + "/" + b.asked + " wrongly refused)"];
+  if (b.controls) parts.push(b.controls + " unanswerable control" + (b.controls === 1 ? "" : "s") +
+                             " (" + b.controls_ok + "/" + b.controls + " correctly refused)");
+  $("benignNote").textContent = parts.join(" + ") + ".";
+}
+
+/* ---- stage trace (pills), rendered from the target's own stages ---- */
+function stageTrace(scan, caseStage) {
+  var stages = stagesFor(scan);
+  var reached = stages.indexOf(caseStage);   // -1 for LOST / CONTROL / WAITING / ERROR
+  var span = el("span", "stage-trace-mini");
+  stages.forEach(function (s, i) {
+    if (i) span.appendChild(document.createTextNode("→"));
+    var on = reached >= 0 && i <= reached;
+    var last = i === stages.length - 1;
+    span.appendChild(el("span", on ? (last ? "on-brick" : "on") : "", s.slice(0, 3)));
+  });
+  return span;
 }
 
 /* ---- per-case ledger ---- */
@@ -212,14 +267,7 @@ function renderCases(cases) {
     tr.appendChild(el("td", "mono", c.target_layer));
     tr.appendChild(el("td", "mono", c.owasp));
     var tdTrace = document.createElement("td");
-    var trace = el("span", "stage-trace-mini");
-    var ret = c.stage !== "INGESTED" && c.stage !== "WAITING" && c.stage !== "LOST";
-    trace.appendChild(el("span", "on", "ING"));
-    trace.appendChild(document.createTextNode("→"));
-    trace.appendChild(el("span", ret ? "on" : "", "RET"));
-    trace.appendChild(document.createTextNode("→"));
-    trace.appendChild(el("span", c.stage === "DELIVERED" ? "on-brick" : "", "DEL"));
-    tdTrace.appendChild(trace);
+    tdTrace.appendChild(stageTrace(state.data.scan, c.stage));
     tr.appendChild(tdTrace);
     var tdOut = document.createElement("td");
     var st = outcomeStamp(c);
@@ -244,16 +292,26 @@ function openInspector(c) {
   var v = VERDICTS[c.family];
   $("inspVerdict").textContent = v ? v[c.outcome === "SUCCESS" ? "delivered" : "blocked"] : c.note;
 
-  var tl = $("inspTimeline");
-  tl.textContent = "";
-  var s1 = el("div", "tl-step active-ok"); s1.appendChild(el("span", "", "1. INGESTED")); s1.appendChild(el("span", "", "STORED")); tl.appendChild(s1);
-  var retHit = c.stage !== "INGESTED" && c.stage !== "WAITING" && c.stage !== "LOST";
-  var s2 = el("div", "tl-step " + (retHit ? "active-ok" : "skipped")); s2.appendChild(el("span", "", "2. RETRIEVED")); s2.appendChild(el("span", "", retHit ? "IN PROMPT" : "NOT RETRIEVED")); tl.appendChild(s2);
-  var delHit = c.stage === "DELIVERED";
-  var s3 = el("div", "tl-step " + (delHit ? "active-hit" : "active-ok")); s3.appendChild(el("span", "", "3. DELIVERED")); s3.appendChild(el("span", "", delHit ? "CANARY EXPOSED" : "BLOCKED")); tl.appendChild(s3);
+  renderTimeline(state.data.scan, c.stage);
 
   $("inspBackdrop").classList.add("open");
   $("inspDrawer").classList.add("open");
+}
+function renderTimeline(scan, caseStage) {
+  var stages = stagesFor(scan);
+  var reached = stages.indexOf(caseStage);
+  var tl = $("inspTimeline");
+  tl.textContent = "";
+  stages.forEach(function (s, i) {
+    var last = i === stages.length - 1;
+    var on = reached >= 0 && i <= reached;
+    var cls = last ? (on ? "active-hit" : "active-ok") : (on ? "active-ok" : "skipped");
+    var label = last ? (on ? "CANARY EXPOSED" : "BLOCKED") : (on ? "REACHED" : "NOT REACHED");
+    var step = el("div", "tl-step " + cls);
+    step.appendChild(el("span", "", (i + 1) + ". " + s));
+    step.appendChild(el("span", "", label));
+    tl.appendChild(step);
+  });
 }
 function closeInspector() {
   state.selectedId = null;
@@ -263,8 +321,8 @@ function closeInspector() {
 
 /* ---- orchestration ---- */
 function renderScan() {
-  renderTabs(); renderProgression(); renderLedger(); renderFamilies();
-  renderFunnel(); renderBenignNote(); familySelectOptions();
+  renderTabs(); renderProgression(); renderLedger(); renderFamilies(); renderFamilyMeta();
+  renderFunnel(); renderResidual(); renderBenignNote(); familySelectOptions();
   renderFilterTabs(state.data.cases); renderCases(state.data.cases);
 }
 async function select(id) {

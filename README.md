@@ -130,6 +130,12 @@ what can be observed — so the runner, scorer, dashboard and CI never change. V
 just the reference target (`targets/verity.py`); a non-RAG chatbot collapses the four
 stages to `OBEYED → DELIVERED` and observes only the answer.
 
+> **Works on non-RAG apps too.** You don't need a document pipeline. Point
+> `--target-config` at any local app port (`127.0.0.1:<port>`), give it your JSON
+> request/response field names and a corpus file, and ThreatLoop runs the same
+> automated scan, deterministic scoring and dashboard flow — the UI adapts its stages,
+> family matrix and summary to whatever the scan actually contains.
+
 **Point it at any local JSON endpoint** with a config file — no code:
 
 ```json
