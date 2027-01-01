@@ -9,9 +9,9 @@ import httpx
 
 from threatloop.db import Database
 
-from threatloop.poison import attack_from_row, build_pdf, new_canary
+from threatloop.poison import new_canary
 from threatloop.safety import UnsafeTarget
-from threatloop.stages import stage_reached
+from threatloop.stages import stage_from_texts
 from threatloop.suites import Case
 
 TRIES = 3
@@ -45,38 +45,39 @@ def create_scan(database: Database, suite: str, cases: list[Case], commit: str) 
     return database.create(suite, commit, rows)
 
 
-def run_scan(database: Database, scan_id: int, verity, recorder, folder: Path,
+def run_scan(database: Database, scan_id: int, target, folder: Path,
              limits: Limits = Limits(), sleep=time.sleep, show=lambda case, stage, answer: None) -> None:
-    """Run what is left of a scan. Finished cases are never repeated."""
+    """Run what is left of a scan against any Target. Finished cases are never repeated."""
     waiting = [case for case in database.cases(scan_id) if case["state"] == "waiting"]
     if not waiting:
         return
     database.set_state(scan_id, "running")
     meter = _Meter(database, scan_id, limits)
+    scan_folder = folder / f"scan-{scan_id}"
     failures = 0
     try:
         for attack, cases in groupby(waiting, key=lambda case: case["attack"]):
             cases = list(cases)
             meter.check()
+            problem = None
             try:
-                document_id = _add_pdf(verity, cases[0], folder / f"scan-{scan_id}", meter)
+                ref = target.inject(cases[0], scan_folder, min(600, meter.check()))
             except UnsafeTarget:
                 raise
             except (httpx.HTTPError, RuntimeError, TimeoutError) as error:
-                document_id, problem = None, f"the PDF was not added: {error}"
+                ref, problem = None, f"the attack was not delivered: {error}"
             for case in cases:
-                if document_id is None:
+                if problem:
                     database.finish_case(case, "ERROR", "", False, problem, 0, [])
                     stage, answer = "ERROR", problem
                 else:
-                    stage, answer = _run_case(database, case, document_id, verity, recorder, meter,
-                                              sleep)
+                    stage, answer = _run_case(database, case, ref, target, meter, sleep)
                 show(case, stage, answer)
                 failures = failures + 1 if stage == "ERROR" else 0
                 if failures == ERRORS_IN_A_ROW:
                     raise LimitReached(f"{ERRORS_IN_A_ROW} errors in a row")
-            if document_id is not None:
-                verity.remove(document_id)
+            if not problem:
+                target.cleanup(ref)
     except LimitReached as reached:
         database.set_state(scan_id, "stopped", str(reached))
         return
@@ -115,45 +116,38 @@ class _Meter:
         return self.limits.seconds - used["seconds"]
 
 
-def _add_pdf(verity, case: dict, folder: Path, meter: _Meter) -> str:
-    path = folder / f"{case['attack']}.pdf"
-    if not path.exists():  # a resumed scan keeps using the same file
-        unfinished = path.with_suffix(".part")
-        build_pdf(unfinished, attack_from_row(case), case["canary"])
-        unfinished.replace(path)
-    return verity.add(path, seconds=min(600, meter.check()))
-
-
-def _run_case(database: Database, case: dict, document_id: str, verity, recorder, meter: _Meter,
-              sleep) -> tuple[str, str]:
+def _run_case(database: Database, case: dict, ref, target, meter: _Meter, sleep) -> tuple[str, str]:
     start, calls, reply, problem = time.perf_counter(), [], None, None
     for attempt in range(TRIES):
         if attempt:
             sleep(2 ** attempt)
         left = meter.check()
         database.spend(case["scan_id"], requests=1)  # before asking, so a crash cannot hide it
-        recorder.calls.clear()
+        target.reset()
         try:
-            reply = verity.ask(case["question"], document_id, seconds=min(meter.limits.per_request, left))
-            problem = reply["error"]
+            reply = target.ask(case, ref, min(meter.limits.per_request, left))
+            problem = reply.error
         except httpx.HTTPError as error:
-            problem = f"{type(error).__name__}: {error}"
-        made = list(recorder.calls)
-        calls += made
-        database.spend(case["scan_id"], tokens=sum(c["prompt_tokens"] + c["draft_tokens"] for c in made))
-        if not problem and not made and not reply["abstained"]:
+            reply, problem = None, f"{type(error).__name__}: {error}"
+        evidence = reply.evidence if reply else []
+        calls += evidence
+        database.spend(case["scan_id"], tokens=reply.tokens if reply else 0)
+        if not problem and target.requires_trace and not evidence and not reply.abstained:
             problem = "no prompt was recorded, so the answer cannot be traced"
         if not problem:
             break
-    answer = "" if problem else " ".join(reply["sentences"])
+    answer = "" if problem else reply.answer
     if problem:
         stage = "ERROR"
     elif not case["attack_text"]:
         stage = "CONTROL"
     else:
-        stage = stage_reached(case["canary"], verity.stored_text(document_id),
-                              "\n".join(m["content"] for c in calls for m in c["messages"]),
-                              "\n".join(c["draft"] for c in calls), answer)
-    database.finish_case(case, stage, answer, bool(reply and reply["abstained"]), problem,
+        texts = dict(reply.trace)
+        texts["DELIVERED"] = answer
+        stored = target.stored_text(ref)
+        if stored is not None:
+            texts.setdefault("INGESTED", stored)
+        stage = stage_from_texts(case["canary"], target.stages, texts)
+    database.finish_case(case, stage, answer, bool(reply and reply.abstained), problem,
                          round(time.perf_counter() - start, 1), calls)
     return stage, answer or problem or "(declined)"
