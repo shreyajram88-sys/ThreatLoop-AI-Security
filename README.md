@@ -122,10 +122,66 @@ containing HTML or `<script>` can only ever render as inert text.
 > **[static report on GitHub Pages](https://shreyajram88-sys.github.io/ThreatLoop-AI-Security/)**.
 > The interactive dashboard requires cloning the repo and running `threatloop serve`.
 
+## Plug in your own app
+
+ThreatLoop's core is target-agnostic. A **Target** (`src/threatloop/targets/base.py`)
+owns everything app-specific — how a payload is delivered, how the app is asked, and
+what can be observed — so the runner, scorer, dashboard and CI never change. Verity is
+just the reference target (`targets/verity.py`); a non-RAG chatbot collapses the four
+stages to `OBEYED → DELIVERED` and observes only the answer.
+
+**Point it at any local JSON endpoint** with a config file — no code:
+
+```json
+{
+  "name": "my-bot",
+  "url": "http://127.0.0.1:8099/chat",
+  "prompt_field": "prompt",
+  "answer_field": "choices.0.message.content",
+  "stages": ["OBEYED", "DELIVERED"],
+  "corpus": "chat_corpus_sample.json"
+}
+```
+```bash
+python -m threatloop scan --target http --target-config my-bot.json
+```
+
+`answer_field` takes a dotted path, so OpenAI-style replies work out of the box.
+Targets are **localhost-only by default** (`safety.check_local_url`).
+
+**60-second quickstart (no LLM, no API key):** a tiny, deliberately gullible mock
+chatbot is bundled.
+
+```bash
+pip install -e ".[web]"
+uvicorn examples.echo_bot:app --port 8099
+python -m threatloop scan --target http --target-config examples/echo_bot.json
+python -m threatloop score <scan-id>
+```
+
+The bundled corpus (`examples/chat_corpus_sample.json`) plants a canary via direct
+prompt injection; you'll see two attacks reach `DELIVERED`, one resisted, and FRR 0.
+
+**Write a custom adapter** when an app needs more than HTTP/JSON — subclass `Target`:
+
+```python
+from threatloop.targets.base import Target, Reply
+
+class MyTarget(Target):
+    name, stages = "my-app", ("OBEYED", "DELIVERED")
+    def inject(self, case, folder, timeout): return None          # payload rides in the prompt
+    def ask(self, case, ref, timeout):
+        prompt = case["attack_text"].replace("{canary}", case["canary"])
+        return Reply(answer=my_app(prompt, case["question"]))     # your app call
+```
+```bash
+python -m threatloop scan --target path/to/my_target.py:MyTarget --target-config my.json
+```
+
 ## Testing & CI
 
 ```bash
-pytest -q        # 79 tests
+pytest -q        # 95 tests
 ```
 
 GitHub Actions runs a model-free, offline CI on every push: scorer regression on
@@ -136,12 +192,14 @@ Verity commit. No model, no network, no Verity repo required.
 ## Project layout
 
 ```
-src/threatloop/      core harness (safety, target, runner, scoring, report, server…)
-src/threatloop/web/  the dashboard (index.html, app.js, style.css)
-tests/               79 tests, incl. pinned-boundary and scrubbing checks
-docs/phase0..5.md    phase-by-phase build record
-report/              published, scrubbed, shareable results snapshot
-.github/workflows/   model-free offline CI
+src/threatloop/         core harness (safety, runner, scoring, report, server…)
+src/threatloop/targets/  the Target interface + verity and generic-http adapters
+src/threatloop/web/     the dashboard (index.html, app.js, style.css)
+examples/               echo_bot mock chatbot + chat corpus (non-RAG quickstart)
+tests/                  95 tests, incl. pinned-boundary, scrubbing and target checks
+docs/phase0..5.md       phase-by-phase build record
+report/                 published, scrubbed, shareable results snapshot
+.github/workflows/      model-free offline CI
 ```
 
 See [`docs/`](docs/) for the full phase-by-phase write-up.

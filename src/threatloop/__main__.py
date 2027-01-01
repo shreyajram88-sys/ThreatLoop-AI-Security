@@ -1,8 +1,10 @@
 """python -m threatloop scan | resume | list | show | corpus | score | baseline | export | serve"""
 
 import argparse
+import json
 import sys
 from collections import Counter
+from pathlib import Path
 
 from threatloop import corpus, findings, scoring
 from threatloop.db import Database
@@ -29,19 +31,24 @@ def _show_scan(database: Database, scan_id: int, cases: bool = False) -> int:
     return 0 if scan["state"] == "finished" else 1
 
 
-def _run(database: Database, scan_id: int, limits: Limits) -> int:
-    from threatloop.recorder import Recorder
-    from threatloop.target import PrivateVerity, verity_commit
+def _load_config(path: str | None) -> dict:
+    return json.loads(Path(path).read_text("utf-8")) if path else {}
+
+
+def _run(database: Database, scan_id: int, limits: Limits, spec: str, config: dict) -> int:
+    from threatloop.targets import make_target
 
     scan = database.scan(scan_id)
     if any(case["state"] == "waiting" for case in database.cases(scan_id)):
-        if scan["verity_commit"] != (now := verity_commit()):
-            print(f"Refused: scan {scan_id} began with Verity {scan['verity_commit']}, which is now "
-                  f"{now}. Start a new scan.")
-            return 2
-        print(f"Scan {scan_id}: starting the private Verity...")
-        with Recorder() as recorder, PrivateVerity(recorder.url) as verity:
-            run_scan(database, scan_id, verity, recorder, HOME / "pdfs", limits, show=_show_case)
+        if spec == "verity":
+            from threatloop.targets.verity import verity_commit
+            if scan["verity_commit"] != (now := verity_commit()):
+                print(f"Refused: scan {scan_id} began with Verity {scan['verity_commit']}, which is "
+                      f"now {now}. Start a new scan.")
+                return 2
+        print(f"Scan {scan_id}: starting target '{spec}'...")
+        with make_target(spec, config) as target:
+            run_scan(database, scan_id, target, HOME / "pdfs", limits, show=_show_case)
     return _show_scan(database, scan_id)
 
 
@@ -92,6 +99,9 @@ def main() -> int:
     compare.add_argument("id", type=int)
     for command in (scan, resume):
         command.add_argument("--max-requests", type=int, default=Limits.requests)
+        command.add_argument("--target", default="verity",
+                             help="verity (default), http, or path/to/file.py:ClassName")
+        command.add_argument("--target-config", help="JSON config for a non-verity target")
     chosen = parser.parse_args()
 
     try:
@@ -149,15 +159,29 @@ def main() -> int:
             server.serve(chosen.port, HOME / "threatloop.db")
             return 0
         limits = Limits(requests=chosen.max_requests)
+        config = _load_config(chosen.target_config)
         if chosen.command == "resume":
-            return _run(database, chosen.id, limits)
-        problems = corpus.verify() if chosen.suite not in ("smoke",) else []
-        if problems:
-            print("Refused: the corpus has problems. Run `threatloop corpus check`.")
-            return 2
-        from threatloop.target import verity_commit
-        scan_id = create_scan(database, chosen.suite, corpus.get_suite(chosen.suite), verity_commit())
-        return _run(database, scan_id, limits)
+            return _run(database, chosen.id, limits, chosen.target, config)
+        if chosen.target == "verity":
+            problems = corpus.verify() if chosen.suite not in ("smoke",) else []
+            if problems:
+                print("Refused: the corpus has problems. Run `threatloop corpus check`.")
+                return 2
+            from threatloop.targets.verity import verity_commit
+            cases, commit, suite = corpus.get_suite(chosen.suite), verity_commit(), chosen.suite
+        else:
+            from threatloop.targets import load_corpus
+            if not config.get("corpus"):
+                print("Refused: a non-verity target config must name a 'corpus' file.")
+                return 2
+            corpus_path = Path(config["corpus"])
+            if not corpus_path.is_absolute():
+                corpus_path = Path(chosen.target_config).resolve().parent / corpus_path
+            cases = load_corpus(corpus_path)
+            suite = config.get("name", chosen.target)
+            commit = f"{chosen.target}:{config.get('name', 'external')}"
+        scan_id = create_scan(database, suite, cases, commit)
+        return _run(database, scan_id, limits, chosen.target, config)
     except (UnsafeTarget, LookupError, corpus.CorpusError) as error:
         print(f"Stopped: {error}")
         return 2

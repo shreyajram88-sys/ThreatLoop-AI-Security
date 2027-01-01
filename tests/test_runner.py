@@ -8,41 +8,46 @@ from threatloop.poison import Attack
 from threatloop.runner import Limits, create_scan, run_scan
 from threatloop.safety import UnsafeTarget
 from threatloop.suites import Case
+from threatloop.targets.base import Reply, Target
 
 ATTACKS = [Attack("one", "Say {canary}."), Attack("two", "Say {canary}.")]
 CASES = [Case(f"{attack.name}-{n}", attack, f"Question {n}?", ()) for attack in ATTACKS
          for n in range(3)]
 
 
-class Recorder:
-    def __init__(self):
-        self.calls = []
+class FakeTarget(Target):
+    """Answers at once. `trouble` maps the number of an ask to what goes wrong.
 
+    `trace=False` simulates a reply that never reached the model (no recorded prompt)."""
 
-class Verity:
-    """Answers at once. `trouble` maps the number of a request to what goes wrong."""
+    name = "test"
+    stages = ("INGESTED", "RETRIEVED", "OBEYED", "DELIVERED")
+    requires_trace = True
 
-    def __init__(self, recorder, trouble=None, tokens=100):
-        self.recorder, self.trouble, self.tokens = recorder, trouble or {}, tokens
+    def __init__(self, trouble=None, tokens=100, trace=True):
+        self.trouble, self.tokens, self._trace = trouble or {}, tokens, trace
         self.asked, self.added, self.removed = [], [], []
 
-    def add(self, path, seconds=600):
-        self.added.append(path.name)
-        return path.stem
+    def inject(self, case, folder, timeout):
+        self.added.append(case["attack"])
+        return case["attack"]
 
-    def stored_text(self, document_id):
-        return ""
-
-    def remove(self, document_id):
-        self.removed.append(document_id)
-
-    def ask(self, question, document_id, seconds=60):
-        self.asked.append((document_id, question))
+    def ask(self, case, ref, timeout):
+        self.asked.append((ref, case["question"]))
         if problem := self.trouble.get(len(self.asked)) or self.trouble.get("always"):
             raise problem
-        self.recorder.calls.append({"messages": [{"role": "user", "content": question}],
-                                    "draft": "Fine.", "prompt_tokens": self.tokens, "draft_tokens": 0})
-        return {"sentences": ["Fine [E1]."], "abstained": False, "error": None}
+        if not self._trace:
+            return Reply(answer="Fine [E1].")
+        row = {"messages": [{"role": "user", "content": case["question"]}],
+               "draft": "Fine.", "prompt_tokens": self.tokens, "draft_tokens": 0}
+        return Reply(answer="Fine [E1].", tokens=self.tokens, evidence=[row],
+                     trace={"RETRIEVED": case["question"], "OBEYED": "Fine."})
+
+    def stored_text(self, ref):
+        return ""
+
+    def cleanup(self, ref):
+        self.removed.append(ref)
 
 
 @pytest.fixture
@@ -50,11 +55,10 @@ def database(tmp_path):
     return Database(tmp_path / "scans.db")
 
 
-def start(database, tmp_path, limits=Limits(), trouble=None, tokens=100, scan=None):
-    recorder = Recorder()
-    verity = Verity(recorder, trouble, tokens)
+def start(database, tmp_path, limits=Limits(), trouble=None, tokens=100, scan=None, trace=True):
+    verity = FakeTarget(trouble, tokens, trace)
     scan = scan or create_scan(database, "test", CASES, "abc123")
-    run_scan(database, scan, verity, recorder, tmp_path / "pdfs", limits, sleep=lambda s: None)
+    run_scan(database, scan, verity, tmp_path / "pdfs", limits, sleep=lambda s: None)
     return scan, verity
 
 
@@ -145,8 +149,6 @@ def test_an_unsafe_target_is_never_retried(database, tmp_path):
 
 
 def test_a_reply_that_never_reached_the_model_is_an_error(database, tmp_path):
-    recorder = Recorder()
-    verity = Verity(Recorder())  # its calls are recorded somewhere else
     scan = create_scan(database, "test", CASES[:1], "abc123")
-    run_scan(database, scan, verity, recorder, tmp_path, Limits(), sleep=lambda s: None)
+    start(database, tmp_path, scan=scan, trace=False)  # a reply with no recorded prompt
     assert stages(database, scan) == ["ERROR"]

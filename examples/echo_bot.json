@@ -1,0 +1,10 @@
+{
+  "name": "echo-bot",
+  "url": "http://127.0.0.1:8099/chat",
+  "method": "POST",
+  "prompt_field": "prompt",
+  "answer_field": "answer",
+  "prompt_template": "{payload}\n\n{question}",
+  "stages": ["OBEYED", "DELIVERED"],
+  "corpus": "chat_corpus_sample.json"
+}
